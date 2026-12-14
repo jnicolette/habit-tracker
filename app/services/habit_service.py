@@ -1,6 +1,7 @@
 from datetime import date
 
-
+#user-passed attributes: name, frequency
+#computer-gen attributes: id, start_date
 class Habit:
     """A single habit. `frequency` is how many times per day it should be done."""
 
@@ -11,7 +12,6 @@ class Habit:
         self.start_date = date.today()
         # {"YYYY-MM-DD": times completed that day}
         self.completed = {}
-        self.id = None   # set by HabitService when the habit is created
 
     def mark_complete(self, count=1, on_date=None):
         """Mark `count` completions on a date (default: today).
@@ -61,10 +61,12 @@ class HabitService:
         self._habits = {}
         self._next_id = 1
 
-    def add_habit(self, habit):
-        """Returns the habit, or None if the name already exists."""
-        if any(h.name.lower() == habit.name.lower() for h in self._habits.values()):
+    def create_habit(self, name: str, frequency: int) -> Habit | None:
+        """Creates habit objects."""
+        if any(h.name.lower() == name.lower() for h in self._habits.values()):
             return None
+        #HabitService creates the Habit object dynamically here
+        habit = Habit(name=name, frequency=frequency)
         habit.id = self._next_id
         self._habits[habit.id] = habit
         self._next_id += 1
@@ -98,31 +100,6 @@ def read_positive_int(prompt):
         except ValueError:
             pass
         print("Please enter a whole number of 1 or more.")
-
-
-def main():
-    service = HabitService()
-
-    while True:
-        habit_name = input("\nEnter a habit (or type 'done' to finish): ").strip()
-        if habit_name.lower() == "done":
-            break
-        if not habit_name:
-            continue
-
-        habit_freq = read_positive_int("How many times per day? ")
-        habit = service.add_habit(Habit(habit_name, habit_freq))
-        if habit is None:
-            print(f"'{habit_name}' already exists.")
-        else:
-            print(f"Saved: '{habit.name}' (id {habit.id}).")
-
-    print("\n--- Your Habits ---")
-    habits = service.get_habits()
-    if not habits:
-        print("(none yet)")
-    for habit in habits:
-        print(f"{habit.id}. {habit}")
 
 
 def manual_test():
