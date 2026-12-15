@@ -15,4 +15,3 @@ class HabitResponse(HabitBase): #Response Template
 
     id: int
     start_date: date
-

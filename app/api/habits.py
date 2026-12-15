@@ -18,3 +18,12 @@ def create_habit(payload: HabitCreate):
             detail="Habit already exists"
         )
     return habit
+
+@router.delete("/{habit_id}", status_code=status.HTTP_204_NO_CONTENT)
+def delete_habit(habit_id: int):
+    del_habit = habitservice.remove_habit(habit_id)
+    if not del_habit:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Habit is not found"
+        )
